@@ -9,6 +9,7 @@ const navigation = [
   { label: "Skills", href: "#skills" },
   { label: "Projects", href: "#projects" },
   { label: "Certificates", href: "#certificates" },
+  { label: "Contact", href: "#contact" },
 ];
 
 function SiteHeader() {
