@@ -16,53 +16,69 @@ function SiteHeader() {
   const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
-    const sections = navigation
-      .map((item) => document.getElementById(item.href.slice(1)))
-      .filter((section): section is HTMLElement => section !== null);
+    let ticking = false;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleSections = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) =>
-              b.intersectionRatio - a.intersectionRatio
-          );
+    const updateActiveSection = () => {
+      const activationPoint = window.scrollY + window.innerHeight * 0.3;
 
-        if (visibleSections.length > 0) {
-          setActiveSection(visibleSections[0].target.id);
+      let currentSection = "home";
+
+      navigation.forEach((item) => {
+        const sectionId = item.href.slice(1);
+        const section = document.getElementById(sectionId);
+
+        if (section && section.offsetTop <= activationPoint) {
+          currentSection = sectionId;
         }
-      },
-      {
-        rootMargin: "-20% 0px -60% 0px",
-        threshold: [0, 0.25, 0.5, 0.75, 1],
+      });
+
+      const isAtBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 5;
+
+      if (isAtBottom) {
+        currentSection = "contact";
       }
-    );
 
-    sections.forEach((section) => observer.observe(section));
+      setActiveSection(currentSection);
+      ticking = false;
+    };
 
-    return () => observer.disconnect();
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateActiveSection);
+        ticking = true;
+      }
+    };
+
+    updateActiveSection();
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", updateActiveSection);
+    };
   }, []);
 
   return (
     <header className="site-header">
-      <a href="/#home" className="brand-logo">
+      <a href="#home" className="brand-logo">
         JUSTINE<span>.</span>
       </a>
 
-      <nav className="site-navigation">
+      <nav className="site-navigation" aria-label="Main navigation">
         {navigation.map((item) => {
           const section = item.href.slice(1);
 
           return (
             <a
               key={item.label}
-              href={`/#${section}`}
-              className={
-                activeSection === section ? "active" : ""
-              }
+              href={item.href}
+              className={activeSection === section ? "active" : ""}
               aria-current={
-                activeSection === section ? "page" : undefined
+                activeSection === section ? "location" : undefined
               }
             >
               {item.label}
@@ -71,10 +87,7 @@ function SiteHeader() {
         })}
       </nav>
 
-      <a
-        href="mailto:justinepauladan12@gmail.com"
-        className="site-contact-button"
-      >
+      <a href="#contact" className="site-contact-button">
         Let's talk <ArrowRight size={19} />
       </a>
     </header>
