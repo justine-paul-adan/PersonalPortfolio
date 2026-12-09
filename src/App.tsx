@@ -1,10 +1,14 @@
+import SiteHeader from "./components/layout/SiteHeader";
+import HeroSection from "./components/sections/HeroSection";
+import AboutSection from "./components/sections/AboutSection";
 
 function App() {
   return (
-    <main className="container">
-      <h1>Personal Portfolio</h1>
-      <p>Welcome to my developer portfolio.</p>
-    </main>
+    <>
+      <SiteHeader />
+      <HeroSection />
+      <AboutSection />
+    </>
   );
 }
 
